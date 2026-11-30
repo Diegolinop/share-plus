@@ -1,10 +1,16 @@
 # Share+
 
+O Share+ é um projeto acadêmico sobre assinaturas compartilhadas. Esta entrega implementa o **UC-001 — Cadastrar Assinatura**, da interface React à API Express e ao banco SQLite. A especificação e a apresentação estão no [Trabalho_Choma](https://github.com/brsctoo/Trabalho_Choma).
+
 ## Executar o UC-001 localmente
 
-Use Node.js 24.15 ou superior da linha 24, ou Node.js 26, e npm. Execute na raiz:
+### 1. Instalar dependências e preparar o banco
 
-```sh
+Use Git, npm e Node.js **24.15 ou superior da linha 24**, ou **Node.js 26**. Em um terminal, clone o repositório e execute os comandos na raiz de `share-plus`. Se já tiver o clone, entre na pasta e comece pelo primeiro `npm ci`.
+
+```powershell
+git clone https://github.com/Diegolinop/share-plus.git
+Set-Location share-plus
 npm --prefix frontend ci
 npm --prefix backend ci
 npm --prefix backend run db:deploy
@@ -12,24 +18,48 @@ npm --prefix backend run db:generate
 npm --prefix backend run db:seed
 ```
 
-O Prisma aplica as migrations versionadas ao SQLite. O seed cria o administrador
-fictício `admin@shareplus.test` e imprime a linha `VITE_USER_ID=...`.
-Copie essa linha para `frontend/.env.local`. A identidade enviada no cabeçalho
-`x-user-id` é simulada para uso local. Variáveis Vite são públicas.
+O Prisma aplica as migrations ao SQLite local. O último comando cria o administrador de teste `admin@shareplus.test` e imprime o valor de `VITE_USER_ID`.
 
-| Arquivo | Variável | Configuração |
+### 2. Configurar o usuário de teste
+
+Crie o arquivo `frontend/.env.local`. No exemplo abaixo, substitua `...` pelo ID informado pelo seed. A interface usa esse ID no cabeçalho `x-user-id` para simular a identidade na execução local.
+
+```dotenv
+VITE_USER_ID=...
+```
+
+### 3. Iniciar a API e a interface
+
+Abra dois terminais na raiz de `share-plus`. No primeiro, inicie a API na porta `3000`.
+
+```powershell
+npm --prefix backend run dev
+```
+
+No segundo, inicie a interface na porta `5173`.
+
+```powershell
+npm --prefix frontend run dev -- --port 5173 --strictPort
+```
+
+Se mudar `frontend/.env.local`, reinicie o Vite para carregar a configuração.
+
+### 4. Demonstrar o cadastro
+
+1. Abra [http://localhost:5173](http://localhost:5173).
+2. Informe o serviço, o valor, a periodicidade, o dia de vencimento e o número de vagas.
+3. Clique em **Cadastrar assinatura** e confira o ID do grupo na confirmação.
+4. Abra **Meus grupos** e recarregue a página para conferir que o grupo continua na lista.
+
+### Configuração local
+
+| Arquivo | Variável | Valor padrão ou configuração |
 | --- | --- | --- |
-| frontend/.env.local | VITE_USER_ID | ID impresso pelo seed |
-| frontend/.env.local | VITE_API_URL | Origem da API, padrão http://localhost:3000 |
-| backend/.env | PORT | Porta da API, padrão 3000 |
-| backend/.env | DATABASE_URL | Padrão file:./prisma/dev.db, relativo a backend/ |
-| backend/.env | CORS_ORIGIN | Origem do frontend, padrão http://localhost:5173 |
-
-Em dois terminais, execute `npm --prefix backend run dev` e
-`npm --prefix frontend run dev -- --port 5173 --strictPort`. Abra
-[Share+ local](http://localhost:5173), cadastre a assinatura e selecione
-**Meus grupos**. A listagem consulta os grupos administrados pela identidade
-configurada, do mais recente ao mais antigo. Reinicie o Vite ao alterar o ambiente.
+| `frontend/.env.local` | `VITE_USER_ID` | ID informado pelo seed |
+| `frontend/.env.local` | `VITE_API_URL` | `http://localhost:3000` |
+| `backend/.env` | `PORT` | `3000` |
+| `backend/.env` | `DATABASE_URL` | `file:./prisma/dev.db`, relativo a `backend/` |
+| `backend/.env` | `CORS_ORIGIN` | `http://localhost:5173` |
 
 ### Estrutura e API
 
@@ -71,7 +101,7 @@ manualmente, execute `npm --prefix backend run db:studio`.
 
 ### Evidências de execução
 
-Passaram 23 testes de interface e 17 de API e persistência. Em uma execução
+O PR #5 registra **28 testes de front-end e 20 de back-end aprovados**. Em uma execução
 local no Edge, o formulário enviou um plano mensal de R$ 39,90 à API e o
 grupo continuou visível após recarregar a listagem. Capturas dessa execução:
 
@@ -81,14 +111,13 @@ grupo continuou visível após recarregar a listagem. Capturas dessa execução:
 - [Grupo persistido após recarregar a página](docs/evidencias/grupos.png)
 
 ## Descrição do Projeto
-Implementação do UC-001: "Cadastrar Assinatura" da documentação feita para a primeira entrega do trabalho da disciplina de Análise de Sistemas de Software. Documentação anterior disponível em: https://github.com/brsctoo/Trabalho_Choma
 
 Plataforma voltada à organização e ao compartilhamento de assinaturas digitais entre titulares e participantes. O sistema reúne, em um único ambiente, a criação de grupos, o preenchimento de vagas, a divisão de custos, o acompanhamento de pagamentos e a gestão do acesso ao serviço.
 
 A proposta é reduzir a dependência de conversas informais, planilhas e cobranças manuais, oferecendo mais previsibilidade para quem administra uma assinatura e mais segurança para quem participa de um grupo. Em uma evolução do produto, o Share+ também pode atuar como marketplace, conectando usuários a vagas compatíveis de forma automatizada.
 
 ### Objetivo principal
-Facilitar o compartilhamento de assinaturas recorrentes, mantendo o divisão transparente, os pagamentos organizados e o acesso ao serviço estável para todos os membros do grupo.
+Facilitar o compartilhamento de assinaturas recorrentes, mantendo a divisão transparente, os pagamentos organizados e o acesso ao serviço estável para todos os membros do grupo.
 
 ## Diferenciais
 **Compatibilidade por serviço e plano**\
@@ -113,7 +142,7 @@ O usuário pode acompanhar seus gastos, visualizar sua economia com base no pre�
 Famílias, repúblicas, casais, equipes e grupos de amigos podem administrar assinaturas entre pessoas conhecidas sem depender do marketplace público.
 \
 
-## Partipantes
+## Participantes
 **Bruno Rafael Comin Scheffel** - ra145098\
 **Felipe Almeida Gomes** - ra145088\
 **Diego Pimenta Suárez** - ra145094\
